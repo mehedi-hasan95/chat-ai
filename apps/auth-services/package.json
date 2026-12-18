@@ -12,5 +12,8 @@
   "devDependencies": {
     "@hono/cli": "^1.0.0",
     "@workspace/typescript-config": "workspace:*"
+  },
+  "exports": {
+    ".": "./dist/index.js"
   }
 }
