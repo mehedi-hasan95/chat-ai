@@ -3,11 +3,10 @@
   "type": "module",
   "scripts": {
     "build": "tsc",
-    "dev": "srvx"
+    "dev": "bun run --hot src/index.ts"
   },
   "dependencies": {
     "hono": "^5.0.0",
-    "srvx": "^1.0.10",
     "@workspace/db": "workspace:*"
   },
   "devDependencies": {
