@@ -1,0 +1,17 @@
+{
+  "name": "auth-services",
+  "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "dev": "srvx"
+  },
+  "dependencies": {
+    "hono": "^5.0.0",
+    "srvx": "^1.0.10",
+    "@workspace/db": "workspace:*"
+  },
+  "devDependencies": {
+    "@hono/cli": "^1.0.0",
+    "@workspace/typescript-config": "workspace:*"
+  }
+}
