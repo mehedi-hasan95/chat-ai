@@ -7,9 +7,12 @@
   },
   "dependencies": {
     "hono": "^5.0.0",
+    "@hono/node-server": "^2.1.12",
+    "@hono/zod-validator": "^0.9.1",
     "@workspace/db": "workspace:*",
     "@workspace/auth": "workspace:*",
-    "@workspace/redis": "workspace:*"
+    "@workspace/redis": "workspace:*",
+    "@workspace/schemas": "workspace:*"
   },
   "devDependencies": {
     "@hono/cli": "^1.0.0",

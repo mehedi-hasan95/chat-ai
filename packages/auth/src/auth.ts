@@ -3,8 +3,25 @@ import { betterAuth } from "better-auth"
 import { drizzleAdapter } from "better-auth/adapters/drizzle"
 import { emailOTP, organization, twoFactor } from "better-auth/plugins"
 import { createSecondaryStorage } from "@workspace/redis"
+import { hashPassword as hashPasswordWithBetterAuth } from "better-auth/crypto"
 
 export const userRoles = ["super_admin", "admin", "moderator", "user"] as const
+export type VerificationOtpType =
+  "sign-in" | "email-verification" | "forget-password" | "change-email"
+/** Hash a password using Better Auth's algorithm so sign-in can verify it. */
+export const hashPassword = hashPasswordWithBetterAuth
+
+export async function sendVerificationOtp({
+  email,
+  otp,
+  type,
+}: {
+  email: string
+  otp: string
+  type: VerificationOtpType
+}) {
+  console.log({ email, otp, type })
+}
 
 export type UserRole = (typeof userRoles)[number]
 export const auth = betterAuth({
@@ -68,5 +85,3 @@ export const auth = betterAuth({
     organization(),
   ],
 })
-
-export type Session = typeof auth.$Infer.Session
