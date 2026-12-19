@@ -7,6 +7,44 @@ import { secureHeaders } from "hono/secure-headers"
 import { cors } from "hono/cors"
 import { corsOrigins } from "./config.js"
 
+// Return the current session, or 401 when the user is not logged in.
+const checkLogin: Handler = async (c) => {
+  const session = await auth.api.getSession({
+    headers: c.req.raw.headers,
+  })
+
+  if (!session) {
+    return c.json({ error: "Unauthorized" }, 401)
+  }
+
+  c.header("Cache-Control", "no-store")
+  return c.json({ user: session.user, session: session.session })
+}
+
+// Better Auth client-compatible session endpoint (returns null when logged out).
+const getSession: Handler = async (c) => {
+  const session = await auth.api.getSession({
+    headers: c.req.raw.headers,
+  })
+
+  c.header("Cache-Control", "no-store")
+  return c.json(session)
+}
+
+// Invalidate the current session and forward cookie clearing headers.
+const logout: Handler = async (c) => {
+  const result = await auth.api.signOut({
+    headers: c.req.raw.headers,
+    returnHeaders: true,
+  })
+
+  for (const cookie of result.headers.getSetCookie()) {
+    c.header("set-cookie", cookie, { append: true })
+  }
+
+  return c.json(result.response)
+}
+
 const app = new Hono()
   .use(logger())
   .use(secureHeaders())
@@ -36,7 +74,7 @@ const app = new Hono()
     const session = await auth.api.getSession({ headers: c.req.raw.headers })
 
     if (!session) {
-      return c.json({ error: "Ha Ha Unauthorized" }, 401)
+      return c.json({ error: "Unauthorized" }, 401)
     }
 
     c.header("Cache-Control", "no-store")
