@@ -31,4 +31,12 @@ const app = new Hono()
     }
   })
 
+  .notFound((c) => c.json({ error: "Not Found" }, 404))
+  .onError((error, c) => {
+    console.error("[api] unhandled error", error)
+    return c.json({ error: "Internal Server Error" }, 500)
+  })
+
+export type AppType = typeof app
+
 export default app

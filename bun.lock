@@ -15,7 +15,9 @@
     "apps/auth-services": {
       "name": "auth-services",
       "dependencies": {
+        "@workspace/auth": "workspace:*",
         "@workspace/db": "workspace:*",
+        "@workspace/redis": "workspace:*",
         "hono": "^5.0.0",
       },
       "devDependencies": {

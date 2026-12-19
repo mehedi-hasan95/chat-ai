@@ -7,13 +7,16 @@
   },
   "dependencies": {
     "hono": "^5.0.0",
-    "@workspace/db": "workspace:*"
+    "@workspace/db": "workspace:*",
+    "@workspace/auth": "workspace:*",
+    "@workspace/redis": "workspace:*"
   },
   "devDependencies": {
     "@hono/cli": "^1.0.0",
     "@workspace/typescript-config": "workspace:*"
   },
   "exports": {
-    ".": "./dist/index.js"
+    ".": "./dist/index.js",
+    "./client": "./dist/client.js"
   }
 }
