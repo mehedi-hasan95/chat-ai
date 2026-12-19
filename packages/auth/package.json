@@ -21,7 +21,7 @@
   },
   "exports": {
     ".": "./dist/index.js",
-    "./auth": "./dist/auth.ts",
-    "./client": "./dist/auth-client.ts"
+    "./auth": "./dist/auth.js",
+    "./client": "./dist/auth-client.js"
   }
 }

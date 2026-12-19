@@ -1,4 +1,4 @@
-import { redis } from "./client"
+import { redis } from "./client.js"
 
 // INCR the key, and start the expiry only on the first hit, atomically.
 const INCREMENT_SCRIPT = `

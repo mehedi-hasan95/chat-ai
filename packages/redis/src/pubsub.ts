@@ -1,6 +1,6 @@
 import type { Redis } from "ioredis"
-import { createRedisConnection, redis } from "./client"
-import type { MessageHandler } from "./types"
+import { createRedisConnection, redis } from "./client.js"
+import type { MessageHandler } from "./types.js"
 
 export async function publish<T>(channel: string, message: T) {
   return redis.publish(channel, JSON.stringify(message))

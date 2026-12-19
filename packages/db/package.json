@@ -23,6 +23,6 @@
   },
   "exports": {
     ".": "./dist/db.js",
-    "./schema/*": "./dist/schema/*.ts"
+    "./schema/*": "./dist/schema/*.js"
   }
 }

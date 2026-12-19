@@ -1,5 +1,5 @@
 import { Redis } from "ioredis"
-import { REDIS_URL, redisOptions } from "./config"
+import { REDIS_URL, redisOptions } from "./config.js"
 
 const globalForRedis = globalThis as unknown as { __redis?: Redis }
 

@@ -1,5 +1,5 @@
-import { redis } from "./client"
-import type { CacheSetOptions } from "./types"
+import { redis } from "./client.js"
+import type { CacheSetOptions } from "./types.js"
 
 export async function getJSON<T>(key: string): Promise<T | null> {
   const raw = await redis.get(key)
