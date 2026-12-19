@@ -1,6 +1,7 @@
-import { Hono } from "hono"
+import { Hono, type Handler } from "hono"
 import { sql } from "drizzle-orm"
 import { db } from "@workspace/db"
+import { auth } from "@workspace/auth"
 import { logger } from "hono/logger"
 import { secureHeaders } from "hono/secure-headers"
 import { cors } from "hono/cors"
@@ -29,6 +30,24 @@ const app = new Hono()
       console.error("[api] database health check failed", error)
       return c.json({ status: "error", db: "down" }, 503)
     }
+  })
+  // Check whether the caller has a valid session (login status).
+  .get("/api/me", async (c) => {
+    const session = await auth.api.getSession({ headers: c.req.raw.headers })
+
+    if (!session) {
+      return c.json({ error: "Ha Ha Unauthorized" }, 401)
+    }
+
+    c.header("Cache-Control", "no-store")
+
+    return c.json(
+      {
+        user: session.user,
+        session: session.session,
+      },
+      200
+    )
   })
 
   .notFound((c) => c.json({ error: "Not Found" }, 404))
