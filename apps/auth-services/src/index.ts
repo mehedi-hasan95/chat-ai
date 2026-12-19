@@ -1,8 +1,23 @@
 import { Hono } from "hono"
 import { sql } from "drizzle-orm"
 import { db } from "@workspace/db"
+import { logger } from "hono/logger"
+import { secureHeaders } from "hono/secure-headers"
+import { cors } from "hono/cors"
+import { corsOrigins } from "./config.js"
 
 const app = new Hono()
+  .use(logger())
+  .use(secureHeaders())
+  .use(
+    cors({
+      origin: (origin) => (corsOrigins.includes(origin) ? origin : null),
+      allowMethods: ["GET", "POST", "OPTIONS"],
+      allowHeaders: ["Content-Type", "Authorization"],
+      credentials: true,
+      maxAge: 600,
+    })
+  )
   .get("/", (c) => {
     return c.text("Welcome Mehedi")
   })
