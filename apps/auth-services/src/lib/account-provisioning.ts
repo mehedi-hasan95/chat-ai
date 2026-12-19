@@ -45,7 +45,7 @@ export function createAccountProvisioner(database: DatabaseClient = db) {
           email: registration.email,
           emailVerified: true,
           image: null,
-          role: "user",
+          role: registration.role,
           createdAt: now,
           updatedAt: now,
         })
@@ -74,7 +74,7 @@ export function createAccountProvisioner(database: DatabaseClient = db) {
       email: registration.email,
       emailVerified: true,
       image: null,
-      role: "user",
+      role: registration.role,
       createdAt: now,
       updatedAt: now,
     }

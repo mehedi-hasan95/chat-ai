@@ -22,6 +22,7 @@ export const registerSchema = z.object({
     .max(100, "Name is too long"),
   email,
   password,
+  role: z.enum(["user", "admin"]).default("user"),
 })
 
 const registrationId = z

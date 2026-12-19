@@ -31,6 +31,7 @@ export const pendingRegistrationSchema = z.object({
   name: z.string().trim().min(1).max(100),
   email: z.email().max(254).trim().toLowerCase(),
   passwordHash: z.string().min(1),
+  role: z.enum(["user", "admin"]).default("user"),
 })
 
 export type PendingRegistration = z.infer<typeof pendingRegistrationSchema>
@@ -58,7 +59,7 @@ export interface ProvisionedUser {
   email: string
   emailVerified: true
   image: null
-  role: "user"
+  role: "user" | "admin"
   createdAt: Date
   updatedAt: Date
 }
@@ -208,6 +209,7 @@ export async function registerPendingRegistration(
     name: validated.name,
     email: validated.email,
     passwordHash,
+    role: validated.role,
   })
 
   const otp = makeOtp()
