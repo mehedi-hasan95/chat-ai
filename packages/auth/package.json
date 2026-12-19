@@ -1,0 +1,27 @@
+{
+  "name": "@workspace/auth",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "lint": "eslint .",
+    "format": "prettier --write \"src/**/*.{ts,tsx}\"",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc",
+    "dev": "tsc --watch"
+  },
+  "dependencies": {
+    "@workspace/db": "workspace:*",
+    "@workspace/redis": "workspace:*",
+    "better-auth": "^1.7.30"
+  },
+  "devDependencies": {
+    "@workspace/eslint-config": "workspace:*",
+    "@workspace/typescript-config": "workspace:*"
+  },
+  "exports": {
+    ".": "./dist/index.js",
+    "./auth": "./dist/auth.ts",
+    "./client": "./dist/auth-client.ts"
+  }
+}
