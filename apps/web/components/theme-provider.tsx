@@ -2,11 +2,15 @@
 
 import * as React from "react"
 import { ThemeProvider as NextThemesProvider, useTheme } from "next-themes"
+import { QueryClientProvider } from "@tanstack/react-query"
+import { getQueryClient } from "@/lib/tsq/get-query-client"
+import { ReactQueryDevtools } from "@tanstack/react-query-devtools"
 
 function ThemeProvider({
   children,
   ...props
 }: React.ComponentProps<typeof NextThemesProvider>) {
+  const queryClient = getQueryClient()
   return (
     <NextThemesProvider
       attribute="class"
@@ -15,8 +19,11 @@ function ThemeProvider({
       disableTransitionOnChange
       {...props}
     >
-      <ThemeHotkey />
-      {children}
+      <QueryClientProvider client={queryClient}>
+        <ThemeHotkey />
+        {children}
+        <ReactQueryDevtools initialIsOpen={false} />
+      </QueryClientProvider>
     </NextThemesProvider>
   )
 }

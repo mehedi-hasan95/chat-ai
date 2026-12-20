@@ -11,8 +11,8 @@ const email = z
 
 const password = z
   .string()
-  .min(8, "Password must be at least 8 characters")
-  .max(128, "Password must be at most 128 characters")
+  .min(6, "Password must be at least 6 characters")
+  .max(64, "Password must be at most 64 characters")
 
 export const registerSchema = z.object({
   name: z
@@ -50,8 +50,8 @@ export const signInSchema = z.object({
   email,
   // Do not enforce the registration minimum here: existing passwords may be
   // shorter, and a generic error is returned either way.
-  password: z.string().min(1, "Password is required").max(128),
-  rememberMe: z.boolean().optional(),
+  password: z.string().min(1, "Password is required"),
+  rememberMe: z.coerce.boolean().optional(),
 })
 
 export type RegisterInput = z.infer<typeof registerSchema>

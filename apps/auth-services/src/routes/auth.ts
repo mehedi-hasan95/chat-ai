@@ -329,6 +329,29 @@ const authRoutes = new Hono()
       }
     }
   )
+  // Custom sign-out mirrors /sign-in: Better Auth's HTTP handler enforces an
+  // Origin check whenever a Cookie header is present, which server-to-server
+  // callers (e.g. Next.js Server Actions) do not send. Calling the API directly
+  // avoids that check while still returning the clearing Set-Cookie headers.
+  .post("/sign-out", async (c) => {
+    try {
+      const { headers } = await auth.api.signOut({
+        headers: c.req.raw.headers,
+        returnHeaders: true,
+      })
+
+      forwardCookies(c, headers)
+
+      return c.json({ success: true }, 200)
+    } catch (error) {
+      console.error(
+        "[api] sign-out failed",
+        error instanceof Error ? error.message : "unknown error"
+      )
+
+      return c.json({ error: "Internal Server Error" }, 500)
+    }
+  })
   // Keep the native Better Auth endpoints (OAuth callbacks, OTP, session,
   // sign-out, password reset, …) available under /api/auth/*.
   .on(["GET", "POST"], "/*", (c) => auth.handler(c.req.raw))
