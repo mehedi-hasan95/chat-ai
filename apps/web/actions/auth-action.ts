@@ -188,13 +188,30 @@ async function upstreamHeaders(options: { withCookies?: boolean } = {}) {
   const result: Record<string, string> = {}
 
   for (const name of [
+    "cf-connecting-ip",
+    "true-client-ip",
     "x-forwarded-for",
     "x-real-ip",
-    "cf-connecting-ip",
+    "x-client-ip",
+    "x-original-forwarded-for",
+    "x-vercel-forwarded-for",
+    "fastly-client-ip",
+    "forwarded",
     "user-agent",
   ]) {
     const value = incoming.get(name)
     if (value) result[name] = value
+  }
+
+  if (
+    process.env.AUTH_IP_DEBUG === "1" ||
+    (process.env.AUTH_IP_DEBUG !== "0" && process.env.NODE_ENV === "development")
+  ) {
+    const candidates: Record<string, string> = {}
+    incoming.forEach((value, name) => {
+      if (/(^|-)ip$|forward|client/.test(name)) candidates[name] = value
+    })
+    console.log("[auth-ip-debug] incoming headers", candidates)
   }
 
   if (options.withCookies) {
