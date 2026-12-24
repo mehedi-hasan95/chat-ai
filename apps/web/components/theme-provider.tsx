@@ -5,6 +5,7 @@ import { ThemeProvider as NextThemesProvider, useTheme } from "next-themes"
 import { QueryClientProvider } from "@tanstack/react-query"
 import { getQueryClient } from "@/lib/tsq/get-query-client"
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools"
+import { TooltipProvider } from "@workspace/ui/components/tooltip"
 
 function ThemeProvider({
   children,
@@ -20,9 +21,11 @@ function ThemeProvider({
       {...props}
     >
       <QueryClientProvider client={queryClient}>
-        <ThemeHotkey />
-        {children}
-        <ReactQueryDevtools initialIsOpen={false} />
+        <TooltipProvider>
+          <ThemeHotkey />
+          {children}
+          <ReactQueryDevtools initialIsOpen={false} />
+        </TooltipProvider>
       </QueryClientProvider>
     </NextThemesProvider>
   )

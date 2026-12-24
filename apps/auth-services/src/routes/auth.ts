@@ -24,7 +24,7 @@ type AuthUser = typeof auth.$Infer.Session.user
 
 function errorResponse(
   c: Context,
-  status: 400 | 403 | 409 | 429 | 500,
+  status: 400 | 401 | 403 | 409 | 429 | 500,
   code: string,
   message: string,
   extra?: Record<string, unknown>
@@ -50,10 +50,21 @@ function tooManyRequests(c: Context, error: APIError | { retryAfter: number }) {
 
     if (Number.isFinite(retryAfter) && retryAfter > 0) {
       c.header("Retry-After", String(retryAfter))
-      return c.json({ error: tooManyAttemptsMessage(retryAfter) }, 429)
+      return errorResponse(
+        c,
+        429,
+        "RATE_LIMITED",
+        tooManyAttemptsMessage(retryAfter),
+        { retryAfter }
+      )
     }
 
-    return c.json({ error: "Too many attempts. Try again later." }, 429)
+    return errorResponse(
+      c,
+      429,
+      "RATE_LIMITED",
+      "Too many attempts. Try again later."
+    )
   }
 
   c.header("Retry-After", String(error.retryAfter))
@@ -199,7 +210,7 @@ const authRoutes = new Hono()
               c,
               400,
               "INVALID_OTP",
-              `Invalid OTP. Please try again after ${minutes} ${minutes === 1 ? "minute" : "minutes"}.`,
+              `Invalid OTP. Please try again ${result.attemptsRemaining === 0 ? `after ${minutes} {minutes === 1 ? "minute" : "minutes"}` : ""}.`,
               { attemptsRemaining: result.attemptsRemaining }
             )
           }
@@ -297,7 +308,16 @@ const authRoutes = new Hono()
 
         const user: AuthUser = response.user
 
-        return c.json({ user }, 200)
+        return c.json(
+          {
+            success: true,
+            message: "Signed in successfully",
+            error: null,
+            code: null,
+            user,
+          },
+          200
+        )
       } catch (error) {
         if (error instanceof APIError) {
           if (error.statusCode === 429) {
@@ -307,17 +327,21 @@ const authRoutes = new Hono()
           // Email verification is only reported after the password checks out,
           // so it does not leak whether the address exists.
           if (error.body?.code === "EMAIL_NOT_VERIFIED") {
-            return c.json(
-              {
-                error: "Email not verified",
-                code: "EMAIL_NOT_VERIFIED" as const,
-              },
-              403
+            return errorResponse(
+              c,
+              403,
+              "EMAIL_NOT_VERIFIED",
+              "Email not verified"
             )
           }
 
           // Never distinguish "unknown email" from "wrong password".
-          return c.json({ error: "Invalid email or password" }, 401)
+          return errorResponse(
+            c,
+            401,
+            "INVALID_CREDENTIALS",
+            "Invalid email or password"
+          )
         }
 
         console.error(
@@ -325,7 +349,7 @@ const authRoutes = new Hono()
           error instanceof Error ? error.message : "unknown error"
         )
 
-        return c.json({ error: "Internal Server Error" }, 500)
+        return errorResponse(c, 500, "INTERNAL_ERROR", "Internal Server Error")
       }
     }
   )

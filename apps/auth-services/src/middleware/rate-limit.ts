@@ -178,7 +178,18 @@ export const rateLimit = (options: RateLimitOptions) =>
     if (result.allowed === false) {
       c.header("Retry-After", String(result.retryAfter))
 
-      return c.json({ error: tooManyAttemptsMessage(result.retryAfter) }, 429)
+      const message = tooManyAttemptsMessage(result.retryAfter)
+
+      return c.json(
+        {
+          success: false,
+          error: message,
+          message,
+          code: "RATE_LIMITED",
+          retryAfter: result.retryAfter,
+        },
+        429
+      )
     }
     await next()
   })
