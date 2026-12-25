@@ -97,35 +97,6 @@ export const resendOtpAction = async (
   }
 }
 
-export const signInAction = async (values: z.input<typeof signInSchema>) => {
-  const validateData = signInSchema.safeParse(values)
-
-  if (!validateData.success) {
-    return { error: "Invalid payload" }
-  }
-
-  try {
-    const response = await authApi.api.auth["sign-in"].$post(
-      {
-        json: { ...validateData.data },
-      },
-      { init: { credentials: "include" } }
-    )
-    const data = await response.json()
-
-    return {
-      ok: response.ok,
-      data,
-    }
-  } catch (error) {
-    console.error("Registration error:", error)
-
-    return {
-      error: "Something went wrong. Please try again.",
-    }
-  }
-}
-
 // export const signOutAction = async () => {
 //   try {
 //     const h = await headers()
