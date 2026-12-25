@@ -67,13 +67,12 @@ export const RegisterPage = () => {
   const { mutate, isPending, data } = useMutation({
     mutationFn: registrationAction,
     onSuccess: (data) => {
-      console.log(data)
       if (data.ok) {
         setStep("otp")
       }
     },
-    onError: (error) => {
-      console.log("error: ", error)
+    onError: () => {
+      toast.error("Something went wrong")
     },
   })
   const { mutate: verifyOtp, isPending: isOtpPending } = useMutation({

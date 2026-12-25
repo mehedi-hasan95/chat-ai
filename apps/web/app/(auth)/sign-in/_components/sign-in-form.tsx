@@ -22,7 +22,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { LoadingButton } from "@workspace/ui/components/common/loading-button"
 import { OTP_MESSAGE_TYPE } from "../../sign-up/components/sign-up"
 import { useRouter } from "next/navigation"
-import { signInAction } from "@/actions/auth-action"
+import { signInAction } from "@/actions/auth-server-action"
 
 export const SignInForm = () => {
   const router = useRouter()
@@ -39,6 +39,14 @@ export const SignInForm = () => {
   const { mutate, isPending } = useMutation({
     mutationFn: signInAction,
     onSuccess: async (result) => {
+      if ("error" in result || !result.data) {
+        toast.error(
+          ("error" in result ? result.error : undefined) ??
+            "Something went wrong. Please try again."
+        )
+        return
+      }
+
       const data = result.data as OTP_MESSAGE_TYPE
       if (data.code === "INVALID_CREDENTIALS" || data.code === "RATE_LIMITED") {
         toast.error(data.message)
@@ -51,7 +59,7 @@ export const SignInForm = () => {
       }
     },
     onError: (error) => {
-      console.log(error)
+      toast.error("Something went wrong")
     },
   })
   function onSubmit(data: z.input<typeof signInSchema>) {
